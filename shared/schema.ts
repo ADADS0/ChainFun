@@ -14,6 +14,7 @@ export const transactions = pgTable("transactions", {
   toAddress: text("to_address").notNull(),
   toLabel: text("to_label"),
   transactionType: text("transaction_type").notNull(), // transfer, mint, burn
+  xAlertText: text("x_alert_text"),
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 

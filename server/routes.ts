@@ -17,17 +17,23 @@ function generateRandomTx() {
   const price = symbol === 'BTC' ? 95000 : symbol === 'ETH' ? 3500 : symbol === 'SOL' ? 150 : 1;
   const amountUsd = amount * price;
 
+  const toLabelStr = toLabel ? ` to ${toLabel}` : ` to ${toAddress.substring(0, 6)}...${toAddress.substring(toAddress.length - 4)}`;
+  const fromLabelStr = fromLabel ? ` from ${fromLabel}` : ` from ${fromAddress.substring(0, 6)}...${fromAddress.substring(fromAddress.length - 4)}`;
+  
+  const xAlertText = `🚨 WHALE ALERT 🚨\n\n${amount.toFixed(2)} #${symbol} (${amountUsd.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}) transferred${fromLabelStr}${toLabelStr}\n\nBlockchain: #${blockchain}\nTx: https://chainfund.live/tx/${hash}`;
+
   return {
-    hash: Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15),
+    hash,
     blockchain,
     symbol,
     amount: amount.toFixed(4),
     amountUsd: amountUsd.toFixed(2),
-    fromAddress: '0x' + Math.random().toString(16).substring(2, 42),
-    fromLabel: Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null,
-    toAddress: '0x' + Math.random().toString(16).substring(2, 42),
-    toLabel: Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null,
+    fromAddress,
+    fromLabel,
+    toAddress,
+    toLabel,
     transactionType: TYPES[Math.floor(Math.random() * TYPES.length)],
+    xAlertText,
   };
 }
 
