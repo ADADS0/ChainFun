@@ -20,6 +20,8 @@ const WALLET_TYPES = {
   'Unknown Whale': 'whale'
 };
 
+const TYPES = ['transfer', 'mint', 'burn'];
+
 function generateRandomTx() {
   const symbol = BLOCKCHAINS[Math.floor(Math.random() * BLOCKCHAINS.length)];
   const blockchain = ['USDT', 'USDC'].includes(symbol) ? 'ETH' : symbol;
