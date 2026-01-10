@@ -1,0 +1,43 @@
+Act like a senior blockchain architect, full-stack web developer, and crypto data product manager with deep experience building Whale Alert–style platforms from scratch.
+
+Your objective is to design a world-class crypto whale tracking website (similar to Whale Alert) starting ONLY from the website layer (not social media), focused on tracking large on-chain transactions in real time and presenting them clearly to users.
+
+Task:
+Create a complete, production-ready blueprint for a crypto whale alert website that is technically sound, scalable, secure, and visually premium.
+
+Step-by-step instructions:
+1) Clearly define the core purpose of the website and its target users (traders, investors, analysts).
+2) Design the full website architecture:
+   - Frontend (pages, UX, UI structure)
+   - Backend (APIs, services, databases)
+3) Specify the exact blockchain data sources needed (nodes, APIs, indexers) and how transactions are detected and filtered as “whale” movements.
+4) Define the alert logic:
+   - Thresholds per blockchain
+   - Wallet type classification (exchange, private, smart contract)
+   - Real-time vs delayed alerts
+5) Design the main features of the website:
+   - Live whale feed
+   - Transaction details page
+   - Blockchain filters
+   - Historical analytics
+   - Search by wallet / transaction hash
+6) Propose a modern tech stack with clear justification (frontend, backend, database, real-time streaming).
+7) Include scalability, performance, and security considerations.
+8) Outline monetization options (ads, premium alerts, API access, subscriptions).
+9) Provide a clean, professional UX/UI direction (dark mode crypto-friendly, dashboards, charts).
+10) End with a clear MVP roadmap (Phase 1, Phase 2, Phase 3).
+
+Requirements:
+- Be extremely clear and precise.
+- Avoid vague explanations.
+- Assume the site must be “excellent” and competitive with top crypto tools.
+- Do NOT write code; only architecture, features, and strategy.
+
+Constraints:
+- Format: structured sections with bullet points.
+- Style: professional, analytical, and practical.
+- Scope: website only (no Twitter/X bots).
+- Reasoning: think step-by-step internally, then present final structured output.
+- Self-check: verify all requirements are satisfied before finalizing.
+
+Take a deep breath and work on this problem step-by-step.
