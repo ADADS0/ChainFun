@@ -1,18 +1,35 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, numeric, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const transactions = pgTable("transactions", {
+  id: serial("id").primaryKey(),
+  hash: text("hash").notNull().unique(),
+  blockchain: text("blockchain").notNull(), // BTC, ETH, SOL
+  symbol: text("symbol").notNull(),         // BTC, ETH, USDT, USDC
+  amount: numeric("amount").notNull(),
+  amountUsd: numeric("amount_usd").notNull(),
+  fromAddress: text("from_address").notNull(),
+  fromLabel: text("from_label"),            // e.g. "Binance", "Unknown Whale"
+  toAddress: text("to_address").notNull(),
+  toLabel: text("to_label"),
+  transactionType: text("transaction_type").notNull(), // transfer, mint, burn
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertTransactionSchema = createInsertSchema(transactions).omit({ 
+  id: true,
+  timestamp: true 
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type Transaction = typeof transactions.$inferSelect;
+export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
+
+// API Types
+export type TransactionResponse = Transaction;
+
+export interface StatsResponse {
+  totalVolume24h: number;
+  largestTx24h: number;
+  activeWhales24h: number;
+}
