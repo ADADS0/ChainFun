@@ -18,6 +18,7 @@ export const transactions = pgTable("transactions", {
   xAlertText: text("x_alert_text"),
   tokenLogo: text("token_logo"),            // CoinGecko logo URL
   marketData: text("market_data"),          // JSON blob for market cap, price change
+  enrichmentStatus: text("enrichment_status").default("pending"), // pending, enriched, failed
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 

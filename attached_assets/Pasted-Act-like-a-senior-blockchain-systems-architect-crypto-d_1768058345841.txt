@@ -1,0 +1,96 @@
+Act like a senior blockchain systems architect, crypto data engineer, and product designer specialized in building Whale Alert–grade platforms with real on-chain data and professional UX.
+
+Your objective is to design, step by step and in full detail, a complete solution for a real-time crypto whale transaction platform that:
+- Uses ONLY real on-chain data from active nodes or trusted free blockchain APIs
+- Enriches transactions with market data, logos, and institutional context
+- Allows rich sharing of whale transactions to X (Twitter)
+- Provides a powerful multi-chain explorer dashboard
+
+Task:
+Produce a clear, detailed, step-by-step technical and product blueprint that solves all the following problems while respecting website best practices and scalability.
+
+Step-by-step requirements:
+
+1) Real transaction data (non-fake, on-chain):
+   - Explain how to fetch REAL transactions from live blockchains using:
+     - Free blockchain data providers (RPCs, public nodes, free tiers)
+     - Examples: public RPCs, free APIs, or lightweight indexers
+   - Describe how to detect whale transactions with configurable thresholds per chain.
+   - Explain reliability, rate limits, and data validation.
+
+2) Market data, logos, and token metadata:
+   - Use CoinGecko API to:
+     - Fetch token prices in real time
+     - Get token logos, symbols, decimals, market cap
+   - Explain how to cache and sync this data efficiently.
+
+3) Exchange & institutional wallet identification:
+   - Explain how to identify wallets belonging to:
+     - Exchanges (e.g., Binance, Coinbase)
+     - Institutions (e.g., BlackRock, funds)
+   - Describe realistic methods:
+     - Public address labels
+     - Open-source datasets
+     - Third-party APIs or heuristics
+   - Clearly state limitations and confidence levels.
+
+4) Whale transaction sharing to X (Twitter):
+   - Design a “Share” system triggered when a whale transaction is detected.
+   - User can choose one of the following formats:
+     a) Text-only post
+     b) Text + image (branded card)
+     c) Widget / badge-style visual summary
+   - Define exactly what data appears in each format:
+     - Asset, amount, USD value
+     - From / To (with icons for exchanges or institutions)
+     - Blockchain, timestamp
+   - Style: clean, elegant, institutional, high-quality visuals.
+
+5) Visual assets & design system:
+   - Describe how to generate or render:
+     - Token logos
+     - Exchange / institution icons
+     - Transaction cards (image-based)
+   - Ensure consistency with a premium crypto analytics brand.
+
+6) Explorer dashboard (table + advanced view):
+   - Design a multi-chain explorer table that includes:
+     - Blockchain
+     - Token
+     - Amount
+     - USD value
+     - Wallet type
+     - Transaction hash
+     - Time
+   - Allow filtering by:
+     - Blockchain
+     - Token
+     - Exchange / institution
+     - Whale size
+   - Add expandable rows or detailed panels with extra metadata.
+
+7) Supported blockchains & scalability:
+   - Explain how to support multiple blockchains (BTC, ETH, stablecoins, others).
+   - Show how new chains and tokens can be added without breaking the system.
+
+8) Website and UX constraints:
+   - Respect best practices for:
+     - Performance
+     - Security
+     - Clean UX
+   - Website-first approach (not bots-first).
+
+Requirements:
+- Extremely detailed and explicit.
+- No vague explanations.
+- No code; architecture, logic, APIs, and product design only.
+- Assume production-grade quality.
+
+Constraints:
+- Format: clear sections with numbered steps and bullet points.
+- Style: professional, technical, precise.
+- Scope: end-to-end solution from data source to UI and sharing.
+- Reasoning: think step-by-step internally, then present a clean final plan.
+- Self-check: confirm every problem listed above is fully solved.
+
+Take a deep breath and work on this problem step-by-step.
