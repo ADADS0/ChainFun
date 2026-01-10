@@ -73,6 +73,12 @@ export default function TransactionDetail() {
             <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-6">Transfer Summary</h3>
             
             <div className="flex flex-col items-center justify-center py-8 relative">
+              <div className="absolute left-6 top-6 flex items-center gap-2">
+                {tx.tokenLogo && (
+                  <img src={tx.tokenLogo} className="w-8 h-8 rounded-full bg-white/5" alt={tx.symbol} />
+                )}
+                <span className="text-sm font-bold text-white">{tx.symbol}</span>
+              </div>
               <div className="text-center z-10">
                 <p className="text-5xl font-bold text-white tracking-tight text-glow mb-2">
                   {Number(tx.amount).toLocaleString()} {tx.symbol}

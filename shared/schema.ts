@@ -13,8 +13,11 @@ export const transactions = pgTable("transactions", {
   fromLabel: text("from_label"),            // e.g. "Binance", "Unknown Whale"
   toAddress: text("to_address").notNull(),
   toLabel: text("to_label"),
+  toType: text("to_type"),                  // exchange, institution, whale
   transactionType: text("transaction_type").notNull(), // transfer, mint, burn
   xAlertText: text("x_alert_text"),
+  tokenLogo: text("token_logo"),            // CoinGecko logo URL
+  marketData: text("market_data"),          // JSON blob for market cap, price change
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 
