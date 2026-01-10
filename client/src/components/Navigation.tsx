@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, List, PieChart } from "lucide-react";
+import { LayoutDashboard, List, PieChart, Twitter } from "lucide-react";
 import logoImg from "@assets/image_1768056312720.png";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +44,17 @@ export function Navigation() {
         })}
       </nav>
 
-      <div className="p-6 border-t border-white/5">
+      <div className="p-6 space-y-4 border-t border-white/5">
+        <a 
+          href="https://x.com/SwasimmD14750" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="flex items-center gap-3 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-white hover:bg-white/5 transition-all group"
+        >
+          <Twitter className="w-4 h-4 text-[#1DA1F2] group-hover:scale-110 transition-transform" />
+          Follow on X
+        </a>
+
         <div className="bg-gradient-to-br from-primary/20 to-transparent p-4 rounded-xl border border-primary/10">
           <p className="text-xs font-mono text-primary mb-1">LIVE FEED STATUS</p>
           <div className="flex items-center gap-2">

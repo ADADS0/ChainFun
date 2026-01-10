@@ -1,4 +1,4 @@
-import { ArrowRight, Bitcoin, Box, Coins, ExternalLink } from "lucide-react";
+import { ArrowRight, Bitcoin, Box, Coins, ExternalLink, Twitter } from "lucide-react";
 import { Link } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import type { TransactionResponse } from "@shared/routes";
@@ -54,10 +54,15 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <Link href={`/tx/${tx.hash}`} className="flex items-center gap-1.5 text-sm font-mono text-primary/80 hover:text-primary transition-colors">
-                    {tx.hash.substring(0, 8)}...
-                    <ExternalLink className="w-3 h-3 opacity-50" />
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <Link href={`/tx/${tx.hash}`} className="flex items-center gap-1.5 text-sm font-mono text-primary/80 hover:text-primary transition-colors">
+                      {tx.hash.substring(0, 8)}...
+                      <ExternalLink className="w-3 h-3 opacity-50" />
+                    </Link>
+                    {tx.xAlertText && (
+                      <Twitter className="w-3 h-3 text-[#1DA1F2] opacity-80" title="X-Ready Alert Available" />
+                    )}
+                  </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex flex-col">

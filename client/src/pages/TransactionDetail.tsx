@@ -1,13 +1,24 @@
 import { useRoute } from "wouter";
 import { useTransaction } from "@/hooks/use-transactions";
-import { ArrowLeft, Copy, CheckCircle2, Share2, Wallet, Calendar } from "lucide-react";
+import { ArrowLeft, Copy, CheckCircle2, Share2, Wallet, Calendar, Twitter } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
 
 export default function TransactionDetail() {
   const [, params] = useRoute("/tx/:hash");
   const hash = params?.hash || "";
   const { data: tx, isLoading } = useTransaction(hash);
+  const { toast } = useToast();
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied!",
+      description: `${label} copied to clipboard`,
+    });
+  };
 
   if (isLoading) {
     return <div className="flex items-center justify-center h-[60vh] text-primary animate-pulse">Loading Details...</div>;
@@ -36,7 +47,11 @@ export default function TransactionDetail() {
             <span>{tx.blockchain} Network</span>
             <span className="w-1 h-1 rounded-full bg-white/20" />
             <span className="truncate max-w-[200px] md:max-w-md text-white/80">{tx.hash}</span>
-            <button className="text-primary hover:text-primary/80 transition-colors ml-2" title="Copy Hash">
+            <button 
+              className="text-primary hover:text-primary/80 transition-colors ml-2" 
+              title="Copy Hash"
+              onClick={() => copyToClipboard(tx.hash, "Hash")}
+            >
               <Copy className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -88,6 +103,30 @@ export default function TransactionDetail() {
               </div>
             </div>
           </div>
+
+          {/* X-Ready Alert Section */}
+          {tx.xAlertText && (
+            <div className="bg-card rounded-2xl border border-border p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                  <Twitter className="w-4 h-4 text-[#1DA1F2]" />
+                  X-Ready Alert
+                </h3>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => copyToClipboard(tx.xAlertText!, "Alert text")}
+                  className="gap-2"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  Copy for X
+                </Button>
+              </div>
+              <div className="bg-background/50 border border-white/5 rounded-xl p-4 font-sans text-sm text-white/90 whitespace-pre-wrap">
+                {tx.xAlertText}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Sidebar Info */}
