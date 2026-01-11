@@ -5,11 +5,24 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import axios from "axios";
 
+const BLOCKCHAINS = ['BTC', 'ETH', 'SOL', 'USDT', 'USDC'];
+const LABELS = ['Binance', 'Coinbase', 'Kraken', 'BlackRock', 'MicroStrategy', 'Unknown Whale', 'FTX Cold Storage', 'Satoshi', 'Vitalik', 'Gemini'];
+const WALLET_TYPES = {
+  'Binance': 'exchange',
+  'Coinbase': 'exchange',
+  'Kraken': 'exchange',
+  'Gemini': 'exchange',
+  'BlackRock': 'institution',
+  'MicroStrategy': 'institution',
+  'Satoshi': 'whale',
+  'Vitalik': 'whale',
+  'Unknown Whale': 'whale'
+};
+const TYPES = ['transfer', 'mint', 'burn'];
+
 // CoinGecko Simulation/Proxy
 async function getTokenMetadata(symbol: string) {
   try {
-    // In a real app, we'd use the CoinGecko ID
-    // For this MVP, we'll return a simulation that mirrors real metadata
     const metadataMap: Record<string, any> = {
       'BTC': { logo: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png', mcap: '1.8T', change: '+1.2%' },
       'ETH': { logo: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png', mcap: '450B', change: '-0.5%' },
@@ -32,7 +45,6 @@ function generateRandomTx() {
 
   const fromAddress = '0x' + Math.random().toString(16).substring(2, 42);
   const fromLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
-  const fromType = fromLabel ? WALLET_TYPES[fromLabel as keyof typeof WALLET_TYPES] : 'whale';
   
   const toAddress = '0x' + Math.random().toString(16).substring(2, 42);
   const toLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
@@ -44,6 +56,14 @@ function generateRandomTx() {
   const fromLabelStr = fromLabel ? ` from ${fromLabel}` : ` from ${fromAddress.substring(0, 6)}...${fromAddress.substring(fromAddress.length - 4)}`;
   
   const xAlertText = `🚨 WHALE ALERT 🚨\n\n${amount.toFixed(2)} #${symbol} (${amountUsd.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}) transferred${fromLabelStr}${toLabelStr}\n\nBlockchain: #${blockchain}\nTx: https://chainfund.live/tx/${hash}`;
+
+  const logos: Record<string, string> = {
+    'BTC': 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png',
+    'ETH': 'https://assets.coingecko.com/coins/images/279/small/ethereum.png',
+    'SOL': 'https://assets.coingecko.com/coins/images/4128/small/solana.png',
+    'USDT': 'https://assets.coingecko.com/coins/images/325/small/tether.png',
+    'USDC': 'https://assets.coingecko.com/coins/images/6319/small/usd-coin.png'
+  };
 
   return {
     hash,
@@ -58,7 +78,7 @@ function generateRandomTx() {
     toType,
     transactionType: TYPES[Math.floor(Math.random() * TYPES.length)],
     xAlertText,
-    tokenLogo: `https://assets.coingecko.com/coins/images/${symbol === 'BTC' ? '1' : symbol === 'ETH' ? '279' : '4128'}/small/${symbol.toLowerCase()}.png`,
+    tokenLogo: logos[symbol] || null,
     marketData: JSON.stringify({ mcap: "1.2T", change24h: "+2.5%" }),
     enrichmentStatus: 'enriched'
   };
@@ -74,60 +94,6 @@ async function enrichTransaction(tx: any) {
     enrichmentStatus: 'enriched'
   };
 }
-const LABELS = ['Binance', 'Coinbase', 'Kraken', 'BlackRock', 'MicroStrategy', 'Unknown Whale', 'FTX Cold Storage', 'Satoshi', 'Vitalik', 'Gemini'];
-const WALLET_TYPES = {
-  'Binance': 'exchange',
-  'Coinbase': 'exchange',
-  'Kraken': 'exchange',
-  'Gemini': 'exchange',
-  'BlackRock': 'institution',
-  'MicroStrategy': 'institution',
-  'Satoshi': 'whale',
-  'Vitalik': 'whale',
-  'Unknown Whale': 'whale'
-};
-
-const TYPES = ['transfer', 'mint', 'burn'];
-
-function generateRandomTx() {
-  const symbol = BLOCKCHAINS[Math.floor(Math.random() * BLOCKCHAINS.length)];
-  const blockchain = ['USDT', 'USDC'].includes(symbol) ? 'ETH' : symbol;
-  const amount = Math.random() * 1000 + 50; 
-  const price = symbol === 'BTC' ? 95000 : symbol === 'ETH' ? 3500 : symbol === 'SOL' ? 150 : 1;
-  const amountUsd = amount * price;
-
-  const fromAddress = '0x' + Math.random().toString(16).substring(2, 42);
-  const fromLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
-  const fromType = fromLabel ? WALLET_TYPES[fromLabel as keyof typeof WALLET_TYPES] : 'whale';
-  
-  const toAddress = '0x' + Math.random().toString(16).substring(2, 42);
-  const toLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
-  const toType = toLabel ? WALLET_TYPES[toLabel as keyof typeof WALLET_TYPES] : 'whale';
-  
-  const hash = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-
-  const toLabelStr = toLabel ? ` to ${toLabel}` : ` to ${toAddress.substring(0, 6)}...${toAddress.substring(toAddress.length - 4)}`;
-  const fromLabelStr = fromLabel ? ` from ${fromLabel}` : ` from ${fromAddress.substring(0, 6)}...${fromAddress.substring(fromAddress.length - 4)}`;
-  
-  const xAlertText = `🚨 WHALE ALERT 🚨\n\n${amount.toFixed(2)} #${symbol} (${amountUsd.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}) transferred${fromLabelStr}${toLabelStr}\n\nBlockchain: #${blockchain}\nTx: https://chainfund.live/tx/${hash}`;
-
-  return {
-    hash,
-    blockchain,
-    symbol,
-    amount: amount.toFixed(4),
-    amountUsd: amountUsd.toFixed(2),
-    fromAddress,
-    fromLabel,
-    toAddress,
-    toLabel,
-    toType,
-    transactionType: TYPES[Math.floor(Math.random() * TYPES.length)],
-    xAlertText,
-    tokenLogo: `https://api.coingecko.com/api/v3/coins/${symbol.toLowerCase()}/logo`,
-    marketData: JSON.stringify({ mcap: "1.2T", change24h: "+2.5%" }),
-  };
-}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -137,7 +103,8 @@ export async function registerRoutes(
   setInterval(async () => {
     try {
       if (Math.random() > 0.3) { // 70% chance to generate a tx every interval
-        await storage.createTransaction(generateRandomTx());
+        const tx = generateRandomTx();
+        await storage.createTransaction(tx);
       }
     } catch (e) {
       console.error("Failed to generate mock tx:", e);

@@ -10,14 +10,12 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  async getTransactions(limit = 50, blockchain?: string): Promise<Transaction[]> {
-    let query = db.select().from(transactions).orderBy(desc(transactions.timestamp)).limit(limit);
-    
+  async getTransactions(limit: number = 50, blockchain?: string): Promise<Transaction[]> {
+    let query = db.select().from(transactions);
     if (blockchain) {
-      query.where(eq(transactions.blockchain, blockchain));
+      query = db.select().from(transactions).where(eq(transactions.blockchain, blockchain));
     }
-    
-    return await query;
+    return await query.orderBy(desc(transactions.timestamp)).limit(limit);
   }
 
   async getTransactionByHash(hash: string): Promise<Transaction | undefined> {
