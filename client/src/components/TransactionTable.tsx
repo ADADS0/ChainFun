@@ -1,7 +1,8 @@
-import { ArrowRight, Bitcoin, Box, Coins, ExternalLink, Twitter } from "lucide-react";
-import { Link } from "wouter";
+import { ArrowRight, Bitcoin, Box, Coins, ExternalLink, Twitter, ArrowUpRight, ArrowDownLeft, Repeat } from "lucide-react";
+import { useLocation } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import type { TransactionResponse } from "@shared/routes";
+import { Badge } from "@/components/ui/badge";
 
 interface TransactionTableProps {
   transactions: TransactionResponse[];
@@ -10,6 +11,7 @@ interface TransactionTableProps {
 }
 
 export function TransactionTable({ transactions, isLoading, limit }: TransactionTableProps) {
+  const [, setLocation] = useLocation();
   const items = limit ? transactions.slice(0, limit) : transactions;
 
   if (isLoading) {
@@ -31,42 +33,54 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
     );
   }
 
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case 'mint': return <ArrowDownLeft className="w-3 h-3 text-green-500" />;
+      case 'burn': return <ArrowUpRight className="w-3 h-3 text-red-500" />;
+      default: return <Repeat className="w-3 h-3 text-blue-500" />;
+    }
+  };
+
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-white/5 bg-white/[0.02]">
-              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Blockchain</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tx Hash</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Amount</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">From / To</th>
-              <th className="px-6 py-4 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">Time</th>
+              <th className="px-6 py-4 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Network</th>
+              <th className="px-6 py-4 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Tx Hash</th>
+              <th className="px-6 py-4 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Amount</th>
+              <th className="px-6 py-4 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-wider">From / To</th>
+              <th className="px-6 py-4 text-right text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Time</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
             {items.map((tx) => (
-              <tr key={tx.hash} className="group hover:bg-white/[0.02] transition-colors">
+              <tr 
+                key={tx.hash} 
+                className="group hover:bg-white/[0.02] transition-colors cursor-pointer active-elevate-2"
+                onClick={() => setLocation(`/tx/${tx.hash}`)}
+              >
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-2">
-                    <BlockchainIcon chain={tx.blockchain} />
-                    <span className="font-medium text-sm text-foreground">{tx.blockchain}</span>
+                    <Badge variant="outline" className="text-[10px] font-mono border-primary/20 bg-primary/5">
+                      {tx.blockchain}
+                    </Badge>
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-2">
-                    <Link href={`/tx/${tx.hash}`} className="flex items-center gap-1.5 text-sm font-mono text-primary/80 hover:text-primary transition-colors">
+                    <span className="text-sm font-mono text-primary/80 group-hover:text-primary transition-colors underline-offset-4 group-hover:underline">
                       {tx.hash.substring(0, 8)}...
-                      <ExternalLink className="w-3 h-3 opacity-50" />
-                    </Link>
+                    </span>
                     {tx.xAlertText && (
-                      <Twitter className="w-3 h-3 text-[#1DA1F2] opacity-80" title="X-Ready Alert Available" />
+                      <Twitter className="w-3 h-3 text-[#1DA1F2] opacity-80" />
                     )}
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex flex-col">
-                    <span className="text-sm font-bold text-white tabular-nums">
+                    <span className="text-sm font-bold text-white tabular-nums group-hover:text-primary transition-colors">
                       {Number(tx.amount).toLocaleString()} {tx.symbol}
                     </span>
                     <span className="text-xs text-muted-foreground tabular-nums">
@@ -77,28 +91,27 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-3 text-sm">
                     <div className="flex flex-col max-w-[120px]">
-                      <span className="text-foreground truncate font-medium" title={tx.fromLabel || tx.fromAddress}>
+                      <span className="text-foreground truncate font-medium group-hover:text-white transition-colors">
                         {tx.fromLabel || "Unknown Wallet"}
                       </span>
-                      <span className="text-xs text-muted-foreground font-mono truncate opacity-60">
-                        {tx.fromAddress.substring(0, 6)}...
-                      </span>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-muted-foreground/50" />
+                    <div className="p-1 rounded-full bg-muted/30 group-hover:bg-primary/20 transition-colors">
+                      {getTypeIcon(tx.transactionType)}
+                    </div>
                     <div className="flex flex-col max-w-[120px]">
-                      <span className="text-foreground truncate font-medium" title={tx.toLabel || tx.toAddress}>
+                      <span className="text-foreground truncate font-medium group-hover:text-white transition-colors">
                         {tx.toLabel || "Unknown Wallet"}
-                      </span>
-                      <span className="text-xs text-muted-foreground font-mono truncate opacity-60">
-                        {tx.toAddress.substring(0, 6)}...
                       </span>
                     </div>
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right">
-                  <span className="text-xs font-mono text-muted-foreground">
-                    {formatDistanceToNow(new Date(tx.timestamp), { addSuffix: true })}
-                  </span>
+                  <div className="flex flex-col items-end gap-1">
+                    <span className="text-xs font-mono text-muted-foreground">
+                      {formatDistanceToNow(new Date(tx.timestamp), { addSuffix: true })}
+                    </span>
+                    <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
+                  </div>
                 </td>
               </tr>
             ))}
