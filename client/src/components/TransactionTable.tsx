@@ -70,7 +70,13 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-mono text-primary/80 group-hover:text-primary transition-colors underline-offset-4 group-hover:underline">
+                    <span 
+                      className="text-sm font-mono text-primary/80 group-hover:text-primary transition-colors underline-offset-4 hover:underline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        window.open(`https://www.blockchain.com/explorer/transactions/btc/${tx.hash}`, '_blank');
+                      }}
+                    >
                       {tx.hash.substring(0, 8)}...
                     </span>
                     {tx.xAlertText && (
@@ -91,7 +97,13 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-3 text-sm">
                     <div className="flex flex-col max-w-[120px]">
-                      <span className="text-foreground truncate font-medium group-hover:text-white transition-colors">
+                      <span 
+                        className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(`https://www.blockchain.com/explorer/addresses/btc/${tx.fromAddress}`, '_blank');
+                        }}
+                      >
                         {tx.fromLabel || "Unknown Wallet"}
                       </span>
                     </div>
@@ -99,7 +111,13 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                       {getTypeIcon(tx.transactionType)}
                     </div>
                     <div className="flex flex-col max-w-[120px]">
-                      <span className="text-foreground truncate font-medium group-hover:text-white transition-colors">
+                      <span 
+                        className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(`https://www.blockchain.com/explorer/addresses/btc/${tx.toAddress}`, '_blank');
+                        }}
+                      >
                         {tx.toLabel || "Unknown Wallet"}
                       </span>
                     </div>

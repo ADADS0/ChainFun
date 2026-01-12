@@ -111,7 +111,10 @@ export default function TransactionDetail() {
                         {tx.blockchain}
                       </Badge>
                     </CardTitle>
-                    <p className="text-sm text-muted-foreground font-mono">
+                    <p 
+                      className="text-sm text-muted-foreground font-mono hover:text-primary hover:underline cursor-pointer transition-colors"
+                      onClick={() => window.open(`https://www.blockchain.com/explorer/transactions/btc/${tx.hash}`, '_blank')}
+                    >
                       {tx.hash}
                     </p>
                   </div>
@@ -136,7 +139,10 @@ export default function TransactionDetail() {
                     <div className="font-bold text-lg mb-1">
                       {tx.fromLabel || "Unknown Whale"}
                     </div>
-                    <div className="text-sm font-mono text-muted-foreground break-all">
+                    <div 
+                      className="text-sm font-mono text-muted-foreground break-all hover:text-primary hover:underline cursor-pointer transition-colors"
+                      onClick={() => window.open(`https://www.blockchain.com/explorer/addresses/btc/${tx.fromAddress}`, '_blank')}
+                    >
                       {tx.fromAddress}
                     </div>
                   </div>
@@ -155,7 +161,10 @@ export default function TransactionDetail() {
                         </Badge>
                       )}
                     </div>
-                    <div className="text-sm font-mono text-muted-foreground break-all">
+                    <div 
+                      className="text-sm font-mono text-muted-foreground break-all hover:text-primary hover:underline cursor-pointer transition-colors"
+                      onClick={() => window.open(`https://www.blockchain.com/explorer/addresses/btc/${tx.toAddress}`, '_blank')}
+                    >
                       {tx.toAddress}
                     </div>
                   </div>
@@ -222,6 +231,7 @@ export default function TransactionDetail() {
                 variant="link" 
                 size="sm" 
                 className="mt-2 p-0 h-auto text-xs"
+                onClick={() => window.open(`https://www.blockchain.com/explorer/transactions/btc/${tx.hash}`, '_blank')}
               >
                 View on Explorer <ExternalLink className="ml-1 h-3 w-3" />
               </Button>
