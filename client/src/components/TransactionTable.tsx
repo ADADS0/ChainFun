@@ -1,4 +1,4 @@
-import { ArrowRight, Bitcoin, Box, Coins, ExternalLink, Twitter, ArrowUpRight, ArrowDownLeft, Repeat, Zap } from "lucide-react";
+import { ArrowRight, Bitcoin, Box, Coins, ExternalLink, Twitter, ArrowUpRight, ArrowDownLeft, Repeat, Zap, Waves } from "lucide-react";
 import { useLocation } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import type { TransactionResponse } from "@shared/routes";
@@ -8,6 +8,35 @@ interface TransactionTableProps {
   transactions: TransactionResponse[];
   isLoading: boolean;
   limit?: number;
+}
+
+function WhaleBadge({ amount, symbol }: { amount: number, symbol: string }) {
+  let btcEq = amount;
+  if (symbol === 'ETH') btcEq = amount / 30;
+  if (symbol === 'SOMNIA') btcEq = amount / 100000;
+
+  const getWhaleIcon = (level: string) => {
+    switch (level) {
+      case 'SHRIMP': return '🦐';
+      case 'CRAB': return '🦀';
+      case 'OCTOPUS': return '🐙';
+      case 'FISH': return '🐟';
+      case 'DOLPHIN': return '🐬';
+      case 'SHARK': return '🦈';
+      case 'WHALE': return '🐋';
+      case 'HUMPBACK': return '🐳';
+      default: return '🦐';
+    }
+  };
+
+  if (btcEq < 1) return <Badge variant="secondary" className="text-[8px] px-1 py-0 bg-blue-500/10 text-blue-400 border-blue-500/20 gap-1">{getWhaleIcon('SHRIMP')} SHRIMP</Badge>;
+  if (btcEq < 10) return <Badge variant="secondary" className="text-[8px] px-1 py-0 bg-purple-500/10 text-purple-400 border-purple-500/20 gap-1">{getWhaleIcon('CRAB')} CRAB</Badge>;
+  if (btcEq < 50) return <Badge variant="secondary" className="text-[8px] px-1 py-0 bg-indigo-500/10 text-indigo-400 border-indigo-500/20 gap-1">{getWhaleIcon('OCTOPUS')} OCTOPUS</Badge>;
+  if (btcEq < 100) return <Badge variant="secondary" className="text-[8px] px-1 py-0 bg-red-500/10 text-red-400 border-red-500/20 gap-1">{getWhaleIcon('FISH')} FISH</Badge>;
+  if (btcEq < 500) return <Badge variant="secondary" className="text-[8px] px-1 py-0 bg-cyan-500/10 text-cyan-400 border-cyan-500/20 gap-1">{getWhaleIcon('DOLPHIN')} DOLPHIN</Badge>;
+  if (btcEq < 1000) return <Badge variant="secondary" className="text-[8px] px-1 py-0 bg-slate-500/10 text-slate-400 border-slate-500/20 gap-1">{getWhaleIcon('SHARK')} SHARK</Badge>;
+  if (btcEq < 5000) return <Badge variant="secondary" className="text-[8px] px-1 py-0 bg-green-500/10 text-green-400 border-green-500/20 gap-1">{getWhaleIcon('WHALE')} WHALE</Badge>;
+  return <Badge variant="secondary" className="text-[8px] px-1 py-0 bg-orange-500/10 text-orange-400 border-orange-500/20 gap-1">{getWhaleIcon('HUMPBACK')} HUMPBACK</Badge>;
 }
 
 export function TransactionTable({ transactions, isLoading, limit }: TransactionTableProps) {
@@ -88,9 +117,12 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                         <Box className="w-3 h-3 text-muted-foreground" />
                       )}
                     </div>
-                    <Badge variant="outline" className="text-[9px] font-mono border-primary/20 bg-primary/5 px-1.5 py-0">
-                      {tx.blockchain}
-                    </Badge>
+                    <div className="flex flex-col gap-1">
+                      <Badge variant="outline" className="text-[9px] font-mono border-primary/20 bg-primary/5 px-1.5 py-0 w-fit">
+                        {tx.blockchain}
+                      </Badge>
+                      <WhaleBadge amount={Number(tx.amount)} symbol={tx.symbol} />
+                    </div>
                   </div>
                 </td>
                 <td className="px-4 py-4 whitespace-nowrap">

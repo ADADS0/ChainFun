@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 
 export default function Explorer() {
   const [activeFilter, setActiveFilter] = useState<string | undefined>(undefined);
+  const [whaleFilter, setWhaleFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const { data: transactions, isLoading } = useTransactions({ 
     limit: 50,
@@ -28,15 +29,44 @@ export default function Explorer() {
     { id: undefined, label: "All Chains" },
     { id: "BTC", label: "Bitcoin" },
     { id: "ETH", label: "Ethereum" },
-    { id: "SOL", label: "Solana" },
     { id: "SOMNIA", label: "Somnia" },
   ];
 
-  const filteredTransactions = transactions?.filter(tx => 
-    tx.hash.toLowerCase().includes(search.toLowerCase()) ||
-    tx.fromLabel?.toLowerCase().includes(search.toLowerCase()) ||
-    tx.toLabel?.toLowerCase().includes(search.toLowerCase())
-  );
+  const whaleFilters = [
+    { id: "all", label: "All Sizes", icon: "🌐" },
+    { id: "shrimp", label: "Shrimp (<1 BTC)", icon: "🦐" },
+    { id: "crab", label: "Crab (1-10 BTC)", icon: "🦀" },
+    { id: "octopus", label: "Octopus (10-50 BTC)", icon: "🐙" },
+    { id: "fish", label: "Fish (50-100 BTC)", icon: "🐟" },
+    { id: "dolphin", label: "Dolphin (100-500 BTC)", icon: "🐬" },
+    { id: "shark", label: "Shark (500-1K BTC)", icon: "🦈" },
+    { id: "whale", label: "Whale (1K-5K BTC)", icon: "🐋" },
+    { id: "humpback", label: "Humpback (>5K BTC)", icon: "🐳" },
+  ];
+
+  const filteredTransactions = transactions?.filter(tx => {
+    const matchesSearch = tx.hash.toLowerCase().includes(search.toLowerCase()) ||
+                         tx.fromLabel?.toLowerCase().includes(search.toLowerCase()) ||
+                         tx.toLabel?.toLowerCase().includes(search.toLowerCase());
+    
+    if (whaleFilter === "all") return matchesSearch;
+    
+    let btcEq = Number(tx.amount);
+    if (tx.symbol === 'ETH') btcEq = Number(tx.amount) / 30;
+    if (tx.symbol === 'SOMNIA') btcEq = Number(tx.amount) / 100000;
+    
+    switch(whaleFilter) {
+      case 'shrimp': return matchesSearch && btcEq < 1;
+      case 'crab': return matchesSearch && btcEq >= 1 && btcEq < 10;
+      case 'octopus': return matchesSearch && btcEq >= 10 && btcEq < 50;
+      case 'fish': return matchesSearch && btcEq >= 50 && btcEq < 100;
+      case 'dolphin': return matchesSearch && btcEq >= 100 && btcEq < 500;
+      case 'shark': return matchesSearch && btcEq >= 500 && btcEq < 1000;
+      case 'whale': return matchesSearch && btcEq >= 1000 && btcEq < 5000;
+      case 'humpback': return matchesSearch && btcEq >= 5000;
+      default: return matchesSearch;
+    }
+  });
 
   const stats = [
     { label: "Active Nodes", value: "1,248", icon: Activity, color: "text-blue-500" },
@@ -101,6 +131,24 @@ export default function Explorer() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 bg-card/30 border border-white/5 p-2 rounded-xl overflow-x-auto no-scrollbar">
+        {whaleFilters.map((wf) => (
+          <button
+            key={wf.id}
+            onClick={() => setWhaleFilter(wf.id)}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5",
+              whaleFilter === wf.id
+                ? "bg-primary/20 text-primary border border-primary/30"
+                : "text-muted-foreground hover:text-white bg-white/5 border border-transparent"
+            )}
+          >
+            <span>{wf.icon}</span>
+            {wf.label}
+          </button>
+        ))}
       </div>
 
       <Card className="border-white/5 bg-card/30 backdrop-blur-sm overflow-hidden">

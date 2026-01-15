@@ -6,7 +6,7 @@ import { z } from "zod";
 import axios from "axios";
 
 const BLOCKCHAINS = ['BTC', 'ETH', 'SOL', 'SOMNIA', 'USDT', 'USDC'];
-const LABELS = ['Binance', 'Coinbase', 'Kraken', 'BlackRock', 'MicroStrategy', 'Unknown Whale', 'FTX Cold Storage', 'Satoshi', 'Vitalik', 'Gemini'];
+const LABELS = ['Binance', 'Coinbase', 'Kraken', 'BlackRock', 'MicroStrategy', 'Unknown Whale', 'FTX Cold Storage', 'Satoshi', 'Vitalik', 'Gemini', 'BingX', 'Bitfinex', 'Bitget', 'Bybit', 'Crypto.com', 'Gate.io', 'HTX', 'KuCoin', 'MEXC', 'OKX', 'Upbit'];
 const WALLET_TYPES = {
   'Binance': 'exchange',
   'Coinbase': 'exchange',
@@ -16,9 +16,39 @@ const WALLET_TYPES = {
   'MicroStrategy': 'institution',
   'Satoshi': 'whale',
   'Vitalik': 'whale',
-  'Unknown Whale': 'whale'
+  'Unknown Whale': 'whale',
+  'BingX': 'exchange',
+  'Bitfinex': 'exchange',
+  'Bitget': 'exchange',
+  'Bybit': 'exchange',
+  'Crypto.com': 'exchange',
+  'Gate.io': 'exchange',
+  'HTX': 'exchange',
+  'KuCoin': 'exchange',
+  'MEXC': 'exchange',
+  'OKX': 'exchange',
+  'Upbit': 'exchange'
 };
-const TYPES = ['transfer', 'mint', 'burn'];
+const WHALE_LEVELS = [
+  { name: 'SHRIMP', min: 0, max: 1, icon: 'shrimp' },
+  { name: 'CRAB', min: 1, max: 10, icon: 'crab' },
+  { name: 'OCTOPUS', min: 10, max: 50, icon: 'octopus' },
+  { name: 'FISH', min: 50, max: 100, icon: 'fish' },
+  { name: 'DOLPHIN', min: 100, max: 500, icon: 'dolphin' },
+  { name: 'SHARK', min: 500, max: 1000, icon: 'shark' },
+  { name: 'WHALE', min: 1000, max: 5000, icon: 'whale' },
+  { name: 'HUMPBACK', min: 5000, max: Infinity, icon: 'humpback' },
+];
+
+function getWhaleLevel(amount: number, symbol: string) {
+  // Normalize to BTC-equivalent value for classification if not BTC
+  // This is a simplification; for a production app we'd use current exchange rates
+  let btcEquivalent = amount;
+  if (symbol === 'ETH') btcEquivalent = amount / 30;
+  if (symbol === 'SOMNIA') btcEquivalent = amount / 100000;
+  
+  return WHALE_LEVELS.find(level => btcEquivalent >= level.min && btcEquivalent < level.max) || WHALE_LEVELS[0];
+}
 
 // RPC Endpoints
 const RPC_URLS = {
@@ -69,27 +99,37 @@ async function fetchLatestTransactions(blockchain: string) {
         params: [result, 2],
         id: 1
       });
-      return (blockResponse.data.result.tx || []).slice(0, 10).map((tx: any) => ({
-        hash: tx.txid,
-        blockchain: 'BTC',
-        symbol: 'BTC',
-        amount: (tx.vout?.reduce((acc: number, v: any) => acc + (v.value || 0), 0) || 0).toString(),
-        fromAddress: tx.vin?.[0]?.txid || 'Coinbase',
-        toAddress: tx.vout?.[0]?.scriptPubKey?.address || 'Unknown',
-        type: 'transfer'
-      }));
+      return (blockResponse.data.result.tx || []).slice(0, 10).map((tx: any) => {
+        const amount = tx.vout?.reduce((acc: number, v: any) => acc + (v.value || 0), 0) || 0;
+        const whaleLevel = getWhaleLevel(amount, 'BTC');
+        return {
+          hash: tx.txid,
+          blockchain: 'BTC',
+          symbol: 'BTC',
+          amount: amount.toString(),
+          fromAddress: tx.vin?.[0]?.txid || 'Coinbase',
+          toAddress: tx.vout?.[0]?.scriptPubKey?.address || 'Unknown',
+          type: 'transfer',
+          toType: whaleLevel.name.toLowerCase()
+        };
+      });
     }
 
     if (result && result.transactions) {
-      return result.transactions.slice(0, 10).map((tx: any) => ({
-        hash: tx.hash,
-        blockchain,
-        symbol: blockchain,
-        amount: (parseInt(tx.value, 16) / 1e18).toString(),
-        fromAddress: tx.from,
-        toAddress: tx.to || 'Contract Creation',
-        type: 'transfer'
-      }));
+      return result.transactions.slice(0, 10).map((tx: any) => {
+        const amount = parseInt(tx.value, 16) / 1e18;
+        const whaleLevel = getWhaleLevel(amount, blockchain);
+        return {
+          hash: tx.hash,
+          blockchain,
+          symbol: blockchain,
+          amount: amount.toString(),
+          fromAddress: tx.from,
+          toAddress: tx.to || 'Contract Creation',
+          type: 'transfer',
+          toType: whaleLevel.name.toLowerCase()
+        };
+      });
     }
     return [];
   } catch (e) {
@@ -113,14 +153,29 @@ async function getTokenMetadata(symbol: string) {
     const coinId = idMap[symbol];
     if (coinId && symbol !== 'SOMNIA') {
       try {
-        const response = await axios.get(`https://api.coingecko.com/api/v3/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`);
+        const response = await axios.get(`https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=${symbol}`, {
+          headers: {
+            'X-CMC_PRO_API_KEY': process.env.CMC_API_KEY
+          }
+        });
+        const data = response.data.data[symbol];
         return {
-          logo: response.data.image.small,
-          mcap: (response.data.market_data.market_cap.usd / 1e9).toFixed(1) + 'B',
-          change: response.data.market_data.price_change_percentage_24h.toFixed(1) + '%'
+          logo: `https://s2.coinmarketcap.com/static/img/coins/64x64/${data.id}.png`,
+          mcap: (data.quote.USD.market_cap / 1e9).toFixed(1) + 'B',
+          change: data.quote.USD.percent_change_24h.toFixed(1) + '%'
         };
       } catch (apiErr) {
-        // Fallback to static if rate limited
+        // Fallback to CoinGecko if CMC fails
+        try {
+          const response = await axios.get(`https://api.coingecko.com/api/v3/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`);
+          return {
+            logo: response.data.image.small,
+            mcap: (response.data.market_data.market_cap.usd / 1e9).toFixed(1) + 'B',
+            change: response.data.market_data.price_change_percentage_24h.toFixed(1) + '%'
+          };
+        } catch (cgErr) {
+          // Fallback to static
+        }
       }
     }
 
@@ -219,6 +274,8 @@ export async function registerRoutes(
 
           // Store all real transactions to ensure data is "live"
           const metadata = await getTokenMetadata(txData.symbol);
+          const whaleLevel = getWhaleLevel(parseFloat(txData.amount), txData.symbol);
+          
           try {
             await storage.createTransaction({
               hash: txData.hash,
@@ -232,9 +289,10 @@ export async function registerRoutes(
               tokenLogo: metadata.logo,
               marketData: JSON.stringify({ mcap: metadata.mcap, change24h: metadata.change }),
               enrichmentStatus: 'enriched',
-              xAlertText: `🚨 LIVE ALERT 🚨\n\n${amountValue.toFixed(4)} #${txData.symbol} ($${amountUsd.toLocaleString()}) detected on ${txData.blockchain}\n\nTx: ${txData.hash}`
+              toType: whaleLevel.name.toLowerCase(),
+              xAlertText: `🚨 ${whaleLevel.name} ALERT 🚨\n\n${amountValue.toFixed(4)} #${txData.symbol} ($${amountUsd.toLocaleString()}) detected on ${txData.blockchain}\n\nTx: ${txData.hash}`
             });
-            console.log(`Saved real tx: ${txData.hash} (${chain})`);
+            console.log(`Saved real tx: ${txData.hash} (${chain}) - ${whaleLevel.name}`);
           } catch (dbErr) {
             // Likely duplicate hash, skip
           }
