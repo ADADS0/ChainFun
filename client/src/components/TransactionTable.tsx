@@ -45,7 +45,7 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
     switch (tx.blockchain) {
       case 'BTC': return `https://www.blockchain.com/explorer/transactions/btc/${tx.hash}`;
       case 'ETH': return `https://etherscan.io/tx/${tx.hash}`;
-      case 'SOMNIA': return `https://somniascan.io/tx/${tx.hash}`;
+      case 'SOMNIA': return `https://explorer.somnia.network/tx/${tx.hash}`;
       default: return `#`;
     }
   };
@@ -54,7 +54,7 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
     switch (tx.blockchain) {
       case 'BTC': return `https://www.blockchain.com/explorer/addresses/btc/${address}`;
       case 'ETH': return `https://etherscan.io/address/${address}`;
-      case 'SOMNIA': return `https://somniascan.io/address/${address}`;
+      case 'SOMNIA': return `https://explorer.somnia.network/address/${address}`;
       default: return `#`;
     }
   };
@@ -81,6 +81,9 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
               >
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-2">
+                    {tx.tokenLogo && (
+                      <img src={tx.tokenLogo} alt={tx.symbol} className="w-4 h-4 rounded-full" />
+                    )}
                     <Badge variant="outline" className="text-[10px] font-mono border-primary/20 bg-primary/5">
                       {tx.blockchain}
                     </Badge>
@@ -116,12 +119,20 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                   <div className="flex items-center gap-3 text-sm">
                     <div className="flex flex-col max-w-[120px]">
                       <span 
-                        className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer"
+                        className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer flex items-center gap-1.5"
                         onClick={(e) => {
                           e.stopPropagation();
                           window.open(getAddressUrl(tx, tx.fromAddress), '_blank');
                         }}
                       >
+                        {tx.fromLabel && (
+                          <img 
+                            src={`https://logo.clearbit.com/${tx.fromLabel.toLowerCase().replace(/\s+/g, '')}.com`} 
+                            onError={(e) => (e.currentTarget.style.display = 'none')}
+                            className="w-3.5 h-3.5 rounded-sm"
+                            alt=""
+                          />
+                        )}
                         {tx.fromLabel || tx.fromAddress.substring(0, 6) + "..."}
                       </span>
                     </div>
@@ -130,12 +141,20 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                     </div>
                     <div className="flex flex-col max-w-[120px]">
                       <span 
-                        className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer"
+                        className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer flex items-center gap-1.5"
                         onClick={(e) => {
                           e.stopPropagation();
                           window.open(getAddressUrl(tx, tx.toAddress), '_blank');
                         }}
                       >
+                        {tx.toLabel && (
+                          <img 
+                            src={`https://logo.clearbit.com/${tx.toLabel.toLowerCase().replace(/\s+/g, '')}.com`}
+                            onError={(e) => (e.currentTarget.style.display = 'none')}
+                            className="w-3.5 h-3.5 rounded-sm"
+                            alt=""
+                          />
+                        )}
                         {tx.toLabel || tx.toAddress.substring(0, 6) + "..."}
                       </span>
                     </div>

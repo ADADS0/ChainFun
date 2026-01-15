@@ -27,6 +27,15 @@ const RPC_URLS = {
   SOMNIA: process.env.SOMNIA_RPC_URL || "https://go.getblock.us/d493d99bb5f2425dbd599ebcbe3af057"
 };
 
+const EXCHANGE_WALLETS: Record<string, string> = {
+  'Binance': 'https://assets.coingecko.com/markets/images/52/small/binance.png',
+  'Coinbase': 'https://assets.coingecko.com/markets/images/23/small/coinbase.png',
+  'Kraken': 'https://assets.coingecko.com/markets/images/29/small/kraken.png',
+  'Gemini': 'https://assets.coingecko.com/markets/images/50/small/gemini.png',
+  'BlackRock': 'https://www.blackrock.com/favicon.ico',
+  'MicroStrategy': 'https://www.microstrategy.com/favicon.ico'
+};
+
 // Monitor Service
 async function fetchLatestTransactions(blockchain: string) {
   try {
