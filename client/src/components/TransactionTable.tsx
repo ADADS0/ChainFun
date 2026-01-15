@@ -60,16 +60,16 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+    <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <table className="w-full text-left border-collapse min-w-[800px] lg:min-w-full">
           <thead>
             <tr className="border-b border-white/5 bg-white/[0.02]">
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Network</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Tx Hash</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Amount</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-wider">From / To</th>
-              <th className="px-6 py-4 text-right text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Time</th>
+              <th className="px-4 py-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Network</th>
+              <th className="px-4 py-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Tx Hash</th>
+              <th className="px-4 py-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Amount</th>
+              <th className="px-4 py-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">From / To</th>
+              <th className="px-4 py-4 text-right text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Time</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -79,45 +79,49 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                 className="group hover:bg-white/[0.02] transition-colors cursor-pointer active-elevate-2"
                 onClick={() => setLocation(`/tx/${tx.hash}`)}
               >
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td className="px-4 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-2">
-                    {tx.tokenLogo && (
-                      <img src={tx.tokenLogo} alt={tx.symbol} className="w-4 h-4 rounded-full" />
-                    )}
-                    <Badge variant="outline" className="text-[10px] font-mono border-primary/20 bg-primary/5">
+                    <div className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center overflow-hidden border border-white/10 p-1">
+                      {tx.tokenLogo ? (
+                        <img src={tx.tokenLogo} alt={tx.symbol} className="w-full h-full object-contain" />
+                      ) : (
+                        <Box className="w-3 h-3 text-muted-foreground" />
+                      )}
+                    </div>
+                    <Badge variant="outline" className="text-[9px] font-mono border-primary/20 bg-primary/5 px-1.5 py-0">
                       {tx.blockchain}
                     </Badge>
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td className="px-4 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-2">
                     <span 
-                      className="text-sm font-mono text-primary/80 group-hover:text-primary transition-colors underline-offset-4 hover:underline"
+                      className="text-xs font-mono text-primary/80 group-hover:text-primary transition-colors underline-offset-4 hover:underline"
                       onClick={(e) => {
                         e.stopPropagation();
                         window.open(getExplorerUrl(tx), '_blank');
                       }}
                     >
-                      {tx.hash.substring(0, 8)}...
+                      {tx.hash.substring(0, 10)}...
                     </span>
                     {tx.xAlertText && (
                       <Twitter className="w-3 h-3 text-[#1DA1F2] opacity-80" />
                     )}
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td className="px-4 py-4 whitespace-nowrap">
                   <div className="flex flex-col">
-                    <span className="text-sm font-bold text-white tabular-nums group-hover:text-primary transition-colors">
-                      {Number(tx.amount).toLocaleString()} {tx.symbol}
+                    <span className="text-xs font-bold text-white tabular-nums group-hover:text-primary transition-colors">
+                      {Number(tx.amount).toLocaleString(undefined, { maximumFractionDigits: 4 })} {tx.symbol}
                     </span>
-                    <span className="text-xs text-muted-foreground tabular-nums">
+                    <span className="text-[10px] text-muted-foreground tabular-nums">
                       ${Number(tx.amountUsd).toLocaleString()}
                     </span>
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center gap-3 text-sm">
-                    <div className="flex flex-col max-w-[120px]">
+                <td className="px-4 py-4 whitespace-nowrap">
+                  <div className="flex items-center gap-3 text-xs">
+                    <div className="flex flex-col max-w-[140px]">
                       <span 
                         className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer flex items-center gap-1.5"
                         onClick={(e) => {
@@ -126,20 +130,22 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                         }}
                       >
                         {tx.fromLabel && (
-                          <img 
-                            src={`https://logo.clearbit.com/${tx.fromLabel.toLowerCase().replace(/\s+/g, '')}.com`} 
-                            onError={(e) => (e.currentTarget.style.display = 'none')}
-                            className="w-3.5 h-3.5 rounded-sm"
-                            alt=""
-                          />
+                          <div className="w-4 h-4 rounded-sm bg-white/10 flex items-center justify-center overflow-hidden border border-white/5 p-0.5">
+                            <img 
+                              src={`https://logo.clearbit.com/${tx.fromLabel.toLowerCase().replace(/\s+/g, '')}.com`} 
+                              onError={(e) => (e.currentTarget.style.display = 'none')}
+                              className="w-full h-full object-contain"
+                              alt=""
+                            />
+                          </div>
                         )}
-                        {tx.fromLabel || tx.fromAddress.substring(0, 6) + "..."}
+                        <span className="truncate">{tx.fromLabel || tx.fromAddress.substring(0, 8) + "..."}</span>
                       </span>
                     </div>
-                    <div className="p-1 rounded-full bg-muted/30 group-hover:bg-primary/20 transition-colors">
+                    <div className="p-1 rounded-full bg-muted/30 group-hover:bg-primary/20 transition-colors shrink-0">
                       {getTypeIcon(tx.transactionType)}
                     </div>
-                    <div className="flex flex-col max-w-[120px]">
+                    <div className="flex flex-col max-w-[140px]">
                       <span 
                         className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer flex items-center gap-1.5"
                         onClick={(e) => {
@@ -148,18 +154,21 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                         }}
                       >
                         {tx.toLabel && (
-                          <img 
-                            src={`https://logo.clearbit.com/${tx.toLabel.toLowerCase().replace(/\s+/g, '')}.com`}
-                            onError={(e) => (e.currentTarget.style.display = 'none')}
-                            className="w-3.5 h-3.5 rounded-sm"
-                            alt=""
-                          />
+                          <div className="w-4 h-4 rounded-sm bg-white/10 flex items-center justify-center overflow-hidden border border-white/5 p-0.5">
+                            <img 
+                              src={`https://logo.clearbit.com/${tx.toLabel.toLowerCase().replace(/\s+/g, '')}.com`}
+                              onError={(e) => (e.currentTarget.style.display = 'none')}
+                              className="w-full h-full object-contain"
+                              alt=""
+                            />
+                          </div>
                         )}
-                        {tx.toLabel || tx.toAddress.substring(0, 6) + "..."}
+                        <span className="truncate">{tx.toLabel || tx.toAddress.substring(0, 8) + "..."}</span>
                       </span>
                     </div>
                   </div>
                 </td>
+
                 <td className="px-6 py-4 whitespace-nowrap text-right">
                   <div className="flex flex-col items-end gap-1">
                     <span className="text-xs font-mono text-muted-foreground">

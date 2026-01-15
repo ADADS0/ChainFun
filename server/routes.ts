@@ -101,6 +101,29 @@ async function fetchLatestTransactions(blockchain: string) {
 // CoinGecko Simulation/Proxy
 async function getTokenMetadata(symbol: string) {
   try {
+    const idMap: Record<string, string> = {
+      'BTC': 'bitcoin',
+      'ETH': 'ethereum',
+      'SOL': 'solana',
+      'SOMNIA': 'somnia',
+      'USDT': 'tether',
+      'USDC': 'usd-coin'
+    };
+    
+    const coinId = idMap[symbol];
+    if (coinId && symbol !== 'SOMNIA') {
+      try {
+        const response = await axios.get(`https://api.coingecko.com/api/v3/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`);
+        return {
+          logo: response.data.image.small,
+          mcap: (response.data.market_data.market_cap.usd / 1e9).toFixed(1) + 'B',
+          change: response.data.market_data.price_change_percentage_24h.toFixed(1) + '%'
+        };
+      } catch (apiErr) {
+        // Fallback to static if rate limited
+      }
+    }
+
     const metadataMap: Record<string, any> = {
       'BTC': { logo: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png', mcap: '1.8T', change: '+1.2%' },
       'ETH': { logo: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png', mcap: '450B', change: '-0.5%' },
