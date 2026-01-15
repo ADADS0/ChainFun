@@ -89,6 +89,73 @@ async function fetchLatestTransactions(blockchain: string) {
   }
 }
 
+// CoinGecko Simulation/Proxy
+async function getTokenMetadata(symbol: string) {
+  try {
+    const metadataMap: Record<string, any> = {
+      'BTC': { logo: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png', mcap: '1.8T', change: '+1.2%' },
+      'ETH': { logo: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png', mcap: '450B', change: '-0.5%' },
+      'SOL': { logo: 'https://assets.coingecko.com/coins/images/4128/small/solana.png', mcap: '85B', change: '+4.8%' },
+      'SOMNIA': { logo: 'https://somnia.network/favicon.ico', mcap: 'N/A', change: '0.0%' },
+      'USDT': { logo: 'https://assets.coingecko.com/coins/images/325/small/tether.png', mcap: '120B', change: '0.0%' },
+      'USDC': { logo: 'https://assets.coingecko.com/coins/images/6319/small/usd-coin.png', mcap: '35B', change: '0.0%' }
+    };
+    return metadataMap[symbol] || { logo: null, mcap: 'N/A', change: '0.0%' };
+  } catch (e) {
+    return { logo: null, mcap: 'N/A', change: '0.0%' };
+  }
+}
+
+function generateRandomTx() {
+  const symbol = BLOCKCHAINS[Math.floor(Math.random() * BLOCKCHAINS.length)];
+  const blockchain = ['USDT', 'USDC'].includes(symbol) ? 'ETH' : symbol;
+  const amount = Math.random() * 1000 + 50; 
+  const prices: Record<string, number> = { 'BTC': 95000, 'ETH': 3500, 'SOL': 150, 'SOMNIA': 1, 'USDT': 1, 'USDC': 1 };
+  const price = prices[symbol] || 1;
+  const amountUsd = amount * price;
+
+  const fromAddress = '0x' + Math.random().toString(16).substring(2, 42);
+  const fromLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
+  
+  const toAddress = '0x' + Math.random().toString(16).substring(2, 42);
+  const toLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
+  const toType = toLabel ? WALLET_TYPES[toLabel as keyof typeof WALLET_TYPES] : 'whale';
+  
+  const hash = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+
+  const toLabelStr = toLabel ? ` to ${toLabel}` : ` to ${toAddress.substring(0, 6)}...${toAddress.substring(toAddress.length - 4)}`;
+  const fromLabelStr = fromLabel ? ` from ${fromLabel}` : ` from ${fromAddress.substring(0, 6)}...${fromAddress.substring(fromAddress.length - 4)}`;
+  
+  const xAlertText = `🚨 WHALE ALERT 🚨\n\n${amount.toFixed(2)} #${symbol} (${amountUsd.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}) transferred${fromLabelStr}${toLabelStr}\n\nBlockchain: #${blockchain}\nTx: https://chainfund.live/tx/${hash}`;
+
+  const logos: Record<string, string> = {
+    'BTC': 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png',
+    'ETH': 'https://assets.coingecko.com/coins/images/279/small/ethereum.png',
+    'SOL': 'https://assets.coingecko.com/coins/images/4128/small/solana.png',
+    'SOMNIA': 'https://somnia.network/favicon.ico',
+    'USDT': 'https://assets.coingecko.com/coins/images/325/small/tether.png',
+    'USDC': 'https://assets.coingecko.com/coins/images/6319/small/usd-coin.png'
+  };
+
+  return {
+    hash,
+    blockchain,
+    symbol,
+    amount: amount.toFixed(4),
+    amountUsd: amountUsd.toFixed(2),
+    fromAddress,
+    fromLabel,
+    toAddress,
+    toLabel,
+    toType,
+    transactionType: TYPES[Math.floor(Math.random() * TYPES.length)],
+    xAlertText,
+    tokenLogo: logos[symbol] || null,
+    marketData: JSON.stringify({ mcap: "1.2T", change24h: "+2.5%" }),
+    enrichmentStatus: 'enriched'
+  };
+}
+
 // Update seed/interval to enrich data
 async function enrichTransaction(tx: any) {
   const metadata = await getTokenMetadata(tx.symbol);
@@ -110,6 +177,7 @@ export async function registerRoutes(
       const chains = ['BTC', 'ETH', 'SOMNIA'];
       for (const chain of chains) {
         const realTxs = await fetchLatestTransactions(chain);
+        console.log(`Fetched ${realTxs.length} real transactions for ${chain}`);
         
         for (const txData of realTxs) {
           const prices: Record<string, number> = { 'BTC': 95000, 'ETH': 3500, 'SOMNIA': 1 };
@@ -134,6 +202,7 @@ export async function registerRoutes(
               enrichmentStatus: 'enriched',
               xAlertText: `🚨 LIVE ALERT 🚨\n\n${amountValue.toFixed(4)} #${txData.symbol} ($${amountUsd.toLocaleString()}) detected on ${txData.blockchain}\n\nTx: ${txData.hash}`
             });
+            console.log(`Saved real tx: ${txData.hash} (${chain})`);
           } catch (dbErr) {
             // Likely duplicate hash, skip
           }
@@ -171,9 +240,35 @@ export async function registerRoutes(
 async function seed() {
   const existing = await storage.getTransactions(1);
   if (existing.length === 0) {
-    console.log("Seeding initial transactions...");
-    for (let i = 0; i < 20; i++) {
-      await storage.createTransaction(generateRandomTx());
+    console.log("Database empty. Initializing monitor immediately...");
+    // Force immediate first run
+    const chains = ['BTC', 'ETH', 'SOMNIA'];
+    for (const chain of chains) {
+      try {
+        const realTxs = await fetchLatestTransactions(chain);
+        for (const txData of realTxs) {
+          const prices: Record<string, number> = { 'BTC': 95000, 'ETH': 3500, 'SOMNIA': 1 };
+          const price = prices[txData.symbol] || 1;
+          const amountUsd = parseFloat(txData.amount) * price;
+          const metadata = await getTokenMetadata(txData.symbol);
+          await storage.createTransaction({
+            hash: txData.hash,
+            blockchain: txData.blockchain,
+            symbol: txData.symbol,
+            amount: txData.amount,
+            amountUsd: amountUsd.toFixed(2),
+            fromAddress: txData.fromAddress,
+            toAddress: txData.toAddress,
+            transactionType: 'transfer',
+            tokenLogo: metadata.logo,
+            marketData: JSON.stringify({ mcap: metadata.mcap, change24h: metadata.change }),
+            enrichmentStatus: 'enriched',
+            xAlertText: `🚨 LIVE SEED ALERT 🚨\n\n${parseFloat(txData.amount).toFixed(4)} #${txData.symbol} ($${amountUsd.toLocaleString()}) detected on ${txData.blockchain}`
+          });
+        }
+      } catch (e) {
+        console.error(`Initial seed failed for ${chain}:`, e);
+      }
     }
   }
 }
