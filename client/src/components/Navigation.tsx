@@ -77,6 +77,10 @@ export function Navigation() {
               <span className="text-muted-foreground font-medium uppercase tracking-tighter">ETH Index</span>
               <span className="text-red-400 font-mono font-bold">$3,412.15</span>
             </div>
+            <div className="flex justify-between items-center text-[10px]">
+              <span className="text-muted-foreground font-medium uppercase tracking-tighter">Somnia Index</span>
+              <span className="text-blue-400 font-mono font-bold">$1.00</span>
+            </div>
           </div>
         </div>
 

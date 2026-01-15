@@ -29,6 +29,7 @@ export default function Explorer() {
     { id: "BTC", label: "Bitcoin" },
     { id: "ETH", label: "Ethereum" },
     { id: "SOL", label: "Solana" },
+    { id: "SOMNIA", label: "Somnia" },
   ];
 
   const filteredTransactions = transactions?.filter(tx => 

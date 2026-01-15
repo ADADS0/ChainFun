@@ -1,4 +1,4 @@
-import { ArrowRight, Bitcoin, Box, Coins, ExternalLink, Twitter, ArrowUpRight, ArrowDownLeft, Repeat } from "lucide-react";
+import { ArrowRight, Bitcoin, Box, Coins, ExternalLink, Twitter, ArrowUpRight, ArrowDownLeft, Repeat, Zap } from "lucide-react";
 import { useLocation } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import type { TransactionResponse } from "@shared/routes";
@@ -146,6 +146,7 @@ function BlockchainIcon({ chain }: { chain: string }) {
   if (chain === "BTC") return <div className={`${style} text-orange-500`}><Bitcoin className="w-5 h-5" /></div>;
   if (chain === "ETH") return <div className={`${style} text-blue-400`}><Coins className="w-5 h-5" /></div>;
   if (chain === "SOL") return <div className={`${style} text-purple-500`}><Coins className="w-5 h-5" /></div>;
+  if (chain === "SOMNIA") return <div className={`${style} text-green-400`}><Zap className="w-5 h-5" /></div>;
   
   return <div className={`${style} text-muted-foreground`}><Box className="w-5 h-5" /></div>;
 }

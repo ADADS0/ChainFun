@@ -5,7 +5,7 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import axios from "axios";
 
-const BLOCKCHAINS = ['BTC', 'ETH', 'SOL', 'USDT', 'USDC'];
+const BLOCKCHAINS = ['BTC', 'ETH', 'SOL', 'SOMNIA', 'USDT', 'USDC'];
 const LABELS = ['Binance', 'Coinbase', 'Kraken', 'BlackRock', 'MicroStrategy', 'Unknown Whale', 'FTX Cold Storage', 'Satoshi', 'Vitalik', 'Gemini'];
 const WALLET_TYPES = {
   'Binance': 'exchange',
@@ -20,6 +20,76 @@ const WALLET_TYPES = {
 };
 const TYPES = ['transfer', 'mint', 'burn'];
 
+// RPC Endpoints
+const RPC_URLS = {
+  BTC: process.env.BTC_RPC_URL || "https://go.getblock.io/2b7d0b9166424e04867cf425dde82d65",
+  ETH: process.env.ETH_RPC_URL || "https://ethereum-mainnet.core.chainstack.com/bda4a4cefdaed6cda18964943464f126",
+  SOMNIA: process.env.SOMNIA_RPC_URL || "https://go.getblock.us/d493d99bb5f2425dbd599ebcbe3af057"
+};
+
+// Monitor Service
+async function fetchLatestTransactions(blockchain: string) {
+  try {
+    const url = RPC_URLS[blockchain as keyof typeof RPC_URLS];
+    if (!url) return [];
+
+    let payload: any = {};
+    if (blockchain === 'ETH' || blockchain === 'SOMNIA') {
+      payload = {
+        jsonrpc: "2.0",
+        method: "eth_getBlockByNumber",
+        params: ["latest", true],
+        id: 1
+      };
+    } else if (blockchain === 'BTC') {
+      payload = {
+        jsonrpc: "2.0",
+        method: "getbestblockhash",
+        params: [],
+        id: 1
+      };
+    }
+
+    const response = await axios.post(url, payload);
+    const result = response.data.result;
+
+    if (blockchain === 'BTC') {
+      // For BTC, we get block hash, then block details, then txs
+      const blockResponse = await axios.post(url, {
+        jsonrpc: "2.0",
+        method: "getblock",
+        params: [result, 2],
+        id: 1
+      });
+      return blockResponse.data.result.tx.slice(0, 5).map((tx: any) => ({
+        hash: tx.txid,
+        blockchain: 'BTC',
+        symbol: 'BTC',
+        amount: (tx.vout.reduce((acc: number, v: any) => acc + v.value, 0)).toString(),
+        fromAddress: tx.vin[0]?.txid || 'Coinbase',
+        toAddress: tx.vout[0]?.scriptPubKey?.address || 'Unknown',
+        type: 'transfer'
+      }));
+    }
+
+    if (result && result.transactions) {
+      return result.transactions.slice(0, 5).map((tx: any) => ({
+        hash: tx.hash,
+        blockchain,
+        symbol: blockchain,
+        amount: (parseInt(tx.value, 16) / 1e18).toString(),
+        fromAddress: tx.from,
+        toAddress: tx.to || 'Contract Creation',
+        type: 'transfer'
+      }));
+    }
+    return [];
+  } catch (e) {
+    console.error(`Failed to fetch ${blockchain} txs:`, e);
+    return [];
+  }
+}
+
 // CoinGecko Simulation/Proxy
 async function getTokenMetadata(symbol: string) {
   try {
@@ -27,6 +97,7 @@ async function getTokenMetadata(symbol: string) {
       'BTC': { logo: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png', mcap: '1.8T', change: '+1.2%' },
       'ETH': { logo: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png', mcap: '450B', change: '-0.5%' },
       'SOL': { logo: 'https://assets.coingecko.com/coins/images/4128/small/solana.png', mcap: '85B', change: '+4.8%' },
+      'SOMNIA': { logo: 'https://somnia.network/favicon.ico', mcap: 'N/A', change: '0.0%' },
       'USDT': { logo: 'https://assets.coingecko.com/coins/images/325/small/tether.png', mcap: '120B', change: '0.0%' },
       'USDC': { logo: 'https://assets.coingecko.com/coins/images/6319/small/usd-coin.png', mcap: '35B', change: '0.0%' }
     };
@@ -40,7 +111,8 @@ function generateRandomTx() {
   const symbol = BLOCKCHAINS[Math.floor(Math.random() * BLOCKCHAINS.length)];
   const blockchain = ['USDT', 'USDC'].includes(symbol) ? 'ETH' : symbol;
   const amount = Math.random() * 1000 + 50; 
-  const price = symbol === 'BTC' ? 95000 : symbol === 'ETH' ? 3500 : symbol === 'SOL' ? 150 : 1;
+  const prices: Record<string, number> = { 'BTC': 95000, 'ETH': 3500, 'SOL': 150, 'SOMNIA': 1, 'USDT': 1, 'USDC': 1 };
+  const price = prices[symbol] || 1;
   const amountUsd = amount * price;
 
   const fromAddress = '0x' + Math.random().toString(16).substring(2, 42);
@@ -61,6 +133,7 @@ function generateRandomTx() {
     'BTC': 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png',
     'ETH': 'https://assets.coingecko.com/coins/images/279/small/ethereum.png',
     'SOL': 'https://assets.coingecko.com/coins/images/4128/small/solana.png',
+    'SOMNIA': 'https://somnia.network/favicon.ico',
     'USDT': 'https://assets.coingecko.com/coins/images/325/small/tether.png',
     'USDC': 'https://assets.coingecko.com/coins/images/6319/small/usd-coin.png'
   };
@@ -102,14 +175,44 @@ export async function registerRoutes(
   // Start background generator
   setInterval(async () => {
     try {
-      if (Math.random() > 0.3) { // 70% chance to generate a tx every interval
+      // 30% chance to generate a mock tx for variety
+      if (Math.random() < 0.3) {
         const tx = generateRandomTx();
         await storage.createTransaction(tx);
       }
+
+      // 70% chance to poll real data
+      const chains = ['BTC', 'ETH', 'SOMNIA'];
+      const chain = chains[Math.floor(Math.random() * chains.length)];
+      const realTxs = await fetchLatestTransactions(chain);
+      
+      for (const txData of realTxs) {
+        const prices: Record<string, number> = { 'BTC': 95000, 'ETH': 3500, 'SOMNIA': 1 };
+        const price = prices[txData.symbol] || 1;
+        const amountUsd = parseFloat(txData.amount) * price;
+
+        if (amountUsd > 1000) { // Only log "whale" size transactions
+          const metadata = await getTokenMetadata(txData.symbol);
+          await storage.createTransaction({
+            hash: txData.hash,
+            blockchain: txData.blockchain,
+            symbol: txData.symbol,
+            amount: txData.amount,
+            amountUsd: amountUsd.toFixed(2),
+            fromAddress: txData.fromAddress,
+            toAddress: txData.toAddress,
+            transactionType: 'transfer',
+            tokenLogo: metadata.logo,
+            marketData: JSON.stringify({ mcap: metadata.mcap, change24h: metadata.change }),
+            enrichmentStatus: 'enriched',
+            xAlertText: `🚨 LIVE WHALE ALERT 🚨\n\n${parseFloat(txData.amount).toFixed(2)} #${txData.symbol} ($${amountUsd.toLocaleString()}) detected on ${txData.blockchain}\n\nTx: ${txData.hash}`
+          });
+        }
+      }
     } catch (e) {
-      console.error("Failed to generate mock tx:", e);
+      console.error("Failed to process background tasks:", e);
     }
-  }, 3000); // New tx every 3 seconds
+  }, 10000); // Poll every 10 seconds
 
   app.get(api.transactions.list.path, async (req, res) => {
     const limit = Number(req.query.limit) || 50;
