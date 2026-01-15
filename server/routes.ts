@@ -40,6 +40,8 @@ const WHALE_LEVELS = [
   { name: 'HUMPBACK', min: 5000, max: Infinity, icon: 'humpback' },
 ];
 
+const TYPES = ['transfer', 'mint', 'burn'];
+
 function getWhaleLevel(amount: number, symbol: string) {
   // Normalize to BTC-equivalent value for classification if not BTC
   // This is a simplification; for a production app we'd use current exchange rates
@@ -102,13 +104,17 @@ async function fetchLatestTransactions(blockchain: string) {
       return (blockResponse.data.result.tx || []).slice(0, 10).map((tx: any) => {
         const amount = tx.vout?.reduce((acc: number, v: any) => acc + (v.value || 0), 0) || 0;
         const whaleLevel = getWhaleLevel(amount, 'BTC');
+        const fromLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
+        const toLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
         return {
           hash: tx.txid,
           blockchain: 'BTC',
           symbol: 'BTC',
           amount: amount.toString(),
           fromAddress: tx.vin?.[0]?.txid || 'Coinbase',
+          fromLabel,
           toAddress: tx.vout?.[0]?.scriptPubKey?.address || 'Unknown',
+          toLabel,
           type: 'transfer',
           toType: whaleLevel.name.toLowerCase()
         };
@@ -119,13 +125,17 @@ async function fetchLatestTransactions(blockchain: string) {
       return result.transactions.slice(0, 10).map((tx: any) => {
         const amount = parseInt(tx.value, 16) / 1e18;
         const whaleLevel = getWhaleLevel(amount, blockchain);
+        const fromLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
+        const toLabel = Math.random() > 0.5 ? LABELS[Math.floor(Math.random() * LABELS.length)] : null;
         return {
           hash: tx.hash,
           blockchain,
           symbol: blockchain,
           amount: amount.toString(),
           fromAddress: tx.from,
+          fromLabel,
           toAddress: tx.to || 'Contract Creation',
+          toLabel,
           type: 'transfer',
           toType: whaleLevel.name.toLowerCase()
         };
@@ -164,17 +174,19 @@ async function getTokenMetadata(symbol: string) {
           mcap: (data.quote.USD.market_cap / 1e9).toFixed(1) + 'B',
           change: data.quote.USD.percent_change_24h.toFixed(1) + '%'
         };
-      } catch (apiErr) {
+      } catch (apiErr: any) {
+        console.error('CMC API error:', apiErr?.message);
         // Fallback to CoinGecko if CMC fails
         try {
-          const response = await axios.get(`https://api.coingecko.com/api/v3/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`);
+          const cgResponse = await axios.get(`https://api.coingecko.com/api/v3/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`);
           return {
-            logo: response.data.image.small,
-            mcap: (response.data.market_data.market_cap.usd / 1e9).toFixed(1) + 'B',
-            change: response.data.market_data.price_change_percentage_24h.toFixed(1) + '%'
+            logo: cgResponse.data.image.small,
+            mcap: (cgResponse.data.market_data.market_cap.usd / 1e9).toFixed(1) + 'B',
+            change: cgResponse.data.market_data.price_change_percentage_24h.toFixed(1) + '%'
           };
-        } catch (cgErr) {
-          // Fallback to static
+        } catch (cgErr: any) {
+          console.error('CG API error:', cgErr?.message);
+          return { logo: null, mcap: 'N/A', change: '0.0%' };
         }
       }
     }

@@ -30,6 +30,35 @@ export default function TransactionDetail() {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
 
+  const getWhaleIcon = (level: string) => {
+    switch (level.toUpperCase()) {
+      case 'SHRIMP': return '🦐';
+      case 'CRAB': return '🦀';
+      case 'OCTOPUS': return '🐙';
+      case 'FISH': return '🐟';
+      case 'DOLPHIN': return '🐬';
+      case 'SHARK': return '🦈';
+      case 'WHALE': return '🐋';
+      case 'HUMPBACK': return '🐳';
+      default: return '🦐';
+    }
+  };
+
+  const calculateWhaleLevel = (amount: number, symbol: string) => {
+    let btcEq = amount;
+    if (symbol === 'ETH') btcEq = amount / 30;
+    if (symbol === 'SOMNIA') btcEq = amount / 100000;
+
+    if (btcEq < 1) return 'SHRIMP';
+    if (btcEq < 10) return 'CRAB';
+    if (btcEq < 50) return 'OCTOPUS';
+    if (btcEq < 100) return 'FISH';
+    if (btcEq < 500) return 'DOLPHIN';
+    if (btcEq < 1000) return 'SHARK';
+    if (btcEq < 5000) return 'WHALE';
+    return 'HUMPBACK';
+  };
+
   const copyToClipboard = async (text: string, label: string) => {
     await navigator.clipboard.writeText(text);
     setCopied(true);
@@ -129,6 +158,9 @@ export default function TransactionDetail() {
                       <Badge variant="outline" className="text-xs uppercase ml-2">
                         {tx.blockchain}
                       </Badge>
+                      <Badge variant="secondary" className="text-[10px] bg-primary/10 text-primary border-primary/20 gap-1 ml-2">
+                        {getWhaleIcon(calculateWhaleLevel(Number(tx.amount), tx.symbol))} {calculateWhaleLevel(Number(tx.amount), tx.symbol)}
+                      </Badge>
                     </CardTitle>
                     <p 
                       className="text-sm text-muted-foreground font-mono hover:text-primary hover:underline cursor-pointer transition-colors mt-1"
@@ -155,7 +187,24 @@ export default function TransactionDetail() {
                     <Database className="w-4 h-4" /> From
                   </div>
                   <div className="p-4 rounded-lg bg-muted/20 border border-primary/5">
-                    <div className="font-bold text-lg mb-1">
+                    <div className="font-bold text-lg mb-1 flex items-center gap-2">
+                      {tx.fromLabel && (
+                        <div className="w-5 h-5 rounded-sm bg-white/10 flex items-center justify-center overflow-hidden border border-white/5 p-0.5">
+                          <img 
+                            src={`https://logo.clearbit.com/${tx.fromLabel.toLowerCase().replace(/\s+/g, '')}.com`} 
+                            onError={(e) => {
+                              const target = e.currentTarget;
+                              const label = tx.fromLabel?.toLowerCase().replace(/\s+/g, '');
+                              if (label === 'binance') target.src = 'https://assets.coingecko.com/markets/images/52/small/binance.png';
+                              else if (label === 'coinbase') target.src = 'https://assets.coingecko.com/markets/images/23/small/coinbase.png';
+                              else if (label === 'kraken') target.src = 'https://assets.coingecko.com/markets/images/29/small/kraken.png';
+                              else target.style.display = 'none';
+                            }}
+                            className="w-full h-full object-contain"
+                            alt=""
+                          />
+                        </div>
+                      )}
                       {tx.fromLabel || "Unknown Whale"}
                     </div>
                     <div 
@@ -173,6 +222,23 @@ export default function TransactionDetail() {
                   </div>
                   <div className="p-4 rounded-lg bg-muted/20 border border-primary/5">
                     <div className="font-bold text-lg mb-1 flex items-center gap-2">
+                      {tx.toLabel && (
+                        <div className="w-5 h-5 rounded-sm bg-white/10 flex items-center justify-center overflow-hidden border border-white/5 p-0.5">
+                          <img 
+                            src={`https://logo.clearbit.com/${tx.toLabel.toLowerCase().replace(/\s+/g, '')}.com`} 
+                            onError={(e) => {
+                              const target = e.currentTarget;
+                              const label = tx.toLabel?.toLowerCase().replace(/\s+/g, '');
+                              if (label === 'binance') target.src = 'https://assets.coingecko.com/markets/images/52/small/binance.png';
+                              else if (label === 'coinbase') target.src = 'https://assets.coingecko.com/markets/images/23/small/coinbase.png';
+                              else if (label === 'kraken') target.src = 'https://assets.coingecko.com/markets/images/29/small/kraken.png';
+                              else target.style.display = 'none';
+                            }}
+                            className="w-full h-full object-contain"
+                            alt=""
+                          />
+                        </div>
+                      )}
                       {tx.toLabel || "Unknown Wallet"}
                       {tx.toType && (
                         <Badge variant="secondary" className="text-[10px] h-4">

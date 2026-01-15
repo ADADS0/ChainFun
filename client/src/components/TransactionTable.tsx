@@ -165,7 +165,14 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                           <div className="w-4 h-4 rounded-sm bg-white/10 flex items-center justify-center overflow-hidden border border-white/5 p-0.5">
                             <img 
                               src={`https://logo.clearbit.com/${tx.fromLabel.toLowerCase().replace(/\s+/g, '')}.com`} 
-                              onError={(e) => (e.currentTarget.style.display = 'none')}
+                              onError={(e) => {
+                                const target = e.currentTarget;
+                                const label = tx.fromLabel?.toLowerCase().replace(/\s+/g, '');
+                                if (label === 'binance') target.src = 'https://assets.coingecko.com/markets/images/52/small/binance.png';
+                                else if (label === 'coinbase') target.src = 'https://assets.coingecko.com/markets/images/23/small/coinbase.png';
+                                else if (label === 'kraken') target.src = 'https://assets.coingecko.com/markets/images/29/small/kraken.png';
+                                else target.style.display = 'none';
+                              }}
                               className="w-full h-full object-contain"
                               alt=""
                             />
@@ -189,7 +196,14 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                           <div className="w-4 h-4 rounded-sm bg-white/10 flex items-center justify-center overflow-hidden border border-white/5 p-0.5">
                             <img 
                               src={`https://logo.clearbit.com/${tx.toLabel.toLowerCase().replace(/\s+/g, '')}.com`}
-                              onError={(e) => (e.currentTarget.style.display = 'none')}
+                              onError={(e) => {
+                                const target = e.currentTarget;
+                                const label = tx.toLabel?.toLowerCase().replace(/\s+/g, '');
+                                if (label === 'binance') target.src = 'https://assets.coingecko.com/markets/images/52/small/binance.png';
+                                else if (label === 'coinbase') target.src = 'https://assets.coingecko.com/markets/images/23/small/coinbase.png';
+                                else if (label === 'kraken') target.src = 'https://assets.coingecko.com/markets/images/29/small/kraken.png';
+                                else target.style.display = 'none';
+                              }}
                               className="w-full h-full object-contain"
                               alt=""
                             />
