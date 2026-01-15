@@ -46,6 +46,24 @@ export default function TransactionDetail() {
     window.open(url, "_blank");
   };
 
+  const getExplorerUrl = (blockchain: string, hash: string) => {
+    switch (blockchain) {
+      case 'BTC': return `https://www.blockchain.com/explorer/transactions/btc/${hash}`;
+      case 'ETH': return `https://etherscan.io/tx/${hash}`;
+      case 'SOMNIA': return `https://explorer.somnia.network/tx/${hash}`;
+      default: return `#`;
+    }
+  };
+
+  const getAddressUrl = (blockchain: string, address: string) => {
+    switch (blockchain) {
+      case 'BTC': return `https://www.blockchain.com/explorer/addresses/btc/${address}`;
+      case 'ETH': return `https://etherscan.io/address/${address}`;
+      case 'SOMNIA': return `https://explorer.somnia.network/address/${address}`;
+      default: return `#`;
+    }
+  };
+
   if (isLoading) {
     return <div className="flex items-center justify-center h-[60vh] text-primary animate-pulse">Loading Details...</div>;
   }
@@ -106,14 +124,15 @@ export default function TransactionDetail() {
                   )}
                   <div>
                     <CardTitle className="text-xl flex items-center gap-2">
-                      {tx.amount} {tx.symbol}
-                      <Badge variant="outline" className="text-xs uppercase">
+                      <span className="text-2xl font-bold">{Number(tx.amount).toLocaleString(undefined, { maximumFractionDigits: 4 })}</span>
+                      <span className="text-muted-foreground">{tx.symbol}</span>
+                      <Badge variant="outline" className="text-xs uppercase ml-2">
                         {tx.blockchain}
                       </Badge>
                     </CardTitle>
                     <p 
-                      className="text-sm text-muted-foreground font-mono hover:text-primary hover:underline cursor-pointer transition-colors"
-                      onClick={() => window.open(`https://www.blockchain.com/explorer/transactions/btc/${tx.hash}`, '_blank')}
+                      className="text-sm text-muted-foreground font-mono hover:text-primary hover:underline cursor-pointer transition-colors mt-1"
+                      onClick={() => window.open(getExplorerUrl(tx.blockchain, tx.hash), '_blank')}
                     >
                       {tx.hash}
                     </p>
@@ -141,7 +160,7 @@ export default function TransactionDetail() {
                     </div>
                     <div 
                       className="text-sm font-mono text-muted-foreground break-all hover:text-primary hover:underline cursor-pointer transition-colors"
-                      onClick={() => window.open(`https://www.blockchain.com/explorer/addresses/btc/${tx.fromAddress}`, '_blank')}
+                      onClick={() => window.open(getAddressUrl(tx.blockchain, tx.fromAddress), '_blank')}
                     >
                       {tx.fromAddress}
                     </div>
@@ -163,7 +182,7 @@ export default function TransactionDetail() {
                     </div>
                     <div 
                       className="text-sm font-mono text-muted-foreground break-all hover:text-primary hover:underline cursor-pointer transition-colors"
-                      onClick={() => window.open(`https://www.blockchain.com/explorer/addresses/btc/${tx.toAddress}`, '_blank')}
+                      onClick={() => window.open(getAddressUrl(tx.blockchain, tx.toAddress), '_blank')}
                     >
                       {tx.toAddress}
                     </div>
@@ -228,10 +247,10 @@ export default function TransactionDetail() {
                 This transaction has been verified on-chain. Large transfers between wallets and exchanges can indicate significant market movements. Use this data for institutional research.
               </p>
               <Button 
-                variant="link" 
+                variant="ghost" 
                 size="sm" 
-                className="mt-2 p-0 h-auto text-xs"
-                onClick={() => window.open(`https://www.blockchain.com/explorer/transactions/btc/${tx.hash}`, '_blank')}
+                className="mt-2 p-0 h-auto text-xs text-primary hover:underline hover:bg-transparent"
+                onClick={() => window.open(getExplorerUrl(tx.blockchain, tx.hash), '_blank')}
               >
                 View on Explorer <ExternalLink className="ml-1 h-3 w-3" />
               </Button>
