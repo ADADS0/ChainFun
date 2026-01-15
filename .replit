@@ -44,3 +44,6 @@ waitForPort = 5000
 ETH_RPC_URL = "https://ethereum-mainnet.core.chainstack.com/bda4a4cefdaed6cda18964943464f126"
 SOMNIA_RPC_URL = "https://go.getblock.us/d493d99bb5f2425dbd599ebcbe3af057"
 BTC_RPC_URL = "https://go.getblock.io/2b7d0b9166424e04867cf425dde82d65"
+
+[agent]
+expertMode = true

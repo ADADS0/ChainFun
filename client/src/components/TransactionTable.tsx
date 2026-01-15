@@ -41,6 +41,24 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
     }
   };
 
+  const getExplorerUrl = (tx: TransactionResponse) => {
+    switch (tx.blockchain) {
+      case 'BTC': return `https://www.blockchain.com/explorer/transactions/btc/${tx.hash}`;
+      case 'ETH': return `https://etherscan.io/tx/${tx.hash}`;
+      case 'SOMNIA': return `https://somniascan.io/tx/${tx.hash}`;
+      default: return `#`;
+    }
+  };
+
+  const getAddressUrl = (tx: TransactionResponse, address: string) => {
+    switch (tx.blockchain) {
+      case 'BTC': return `https://www.blockchain.com/explorer/addresses/btc/${address}`;
+      case 'ETH': return `https://etherscan.io/address/${address}`;
+      case 'SOMNIA': return `https://somniascan.io/address/${address}`;
+      default: return `#`;
+    }
+  };
+
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
       <div className="overflow-x-auto">
@@ -74,7 +92,7 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                       className="text-sm font-mono text-primary/80 group-hover:text-primary transition-colors underline-offset-4 hover:underline"
                       onClick={(e) => {
                         e.stopPropagation();
-                        window.open(`https://www.blockchain.com/explorer/transactions/btc/${tx.hash}`, '_blank');
+                        window.open(getExplorerUrl(tx), '_blank');
                       }}
                     >
                       {tx.hash.substring(0, 8)}...
@@ -101,10 +119,10 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                         className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
-                          window.open(`https://www.blockchain.com/explorer/addresses/btc/${tx.fromAddress}`, '_blank');
+                          window.open(getAddressUrl(tx, tx.fromAddress), '_blank');
                         }}
                       >
-                        {tx.fromLabel || "Unknown Wallet"}
+                        {tx.fromLabel || tx.fromAddress.substring(0, 6) + "..."}
                       </span>
                     </div>
                     <div className="p-1 rounded-full bg-muted/30 group-hover:bg-primary/20 transition-colors">
@@ -115,10 +133,10 @@ export function TransactionTable({ transactions, isLoading, limit }: Transaction
                         className="text-foreground truncate font-medium group-hover:text-white transition-colors hover:text-primary hover:underline cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
-                          window.open(`https://www.blockchain.com/explorer/addresses/btc/${tx.toAddress}`, '_blank');
+                          window.open(getAddressUrl(tx, tx.toAddress), '_blank');
                         }}
                       >
-                        {tx.toLabel || "Unknown Wallet"}
+                        {tx.toLabel || tx.toAddress.substring(0, 6) + "..."}
                       </span>
                     </div>
                   </div>
